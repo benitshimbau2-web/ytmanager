@@ -208,8 +208,52 @@
     }
 
     .result-box.visible { display: block; }
-    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
     .field-group { margin-bottom: 16px; }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) { .thumb-grid { grid-template-columns: 1fr; } }
+
+    .thumb-card {
+      background: #10101a;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s ease;
+    }
+
+    .thumb-card.selected {
+      border-color: var(--success);
+      box-shadow: 0 0 0 1px var(--success);
+    }
+
+    .thumb-card img {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #09090f;
+    }
+
+    .thumb-label {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .thumb-card.selected .thumb-label {
+      color: var(--success);
+      font-weight: 600;
+    }
 
     .delay-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
 
@@ -279,7 +323,7 @@
   <div class="container">
     <div class="hero">
       <h1>Ta chaîne YouTube.<br><span>Gérée par l'IA.</span></h1>
-      <p>Dépose ta vidéo, génère un titre et une description viraux, puis programme l'upload sur YouTube.</p>
+      <p>Dépose ton Short, génère titre, description et miniatures (max 60 s analysées), puis programme.</p>
     </div>
 
     <div class="card">
@@ -295,7 +339,7 @@
     </div>
 
     <div class="card">
-      <div class="step-title"><span>02</span> — Générer Titre & Description viraux</div>
+      <div class="step-title"><span>02</span> — Générer Titre, Description & Miniatures Short</div>
 
       <div class="grid-2">
         <div>
@@ -309,7 +353,7 @@
       </div>
 
       <button type="button" class="btn btn-full" id="generateBtn" disabled>
-        ✨ Générer le titre & la description
+        ✨ Générer titre, description & miniatures
       </button>
 
       <div class="result-box" id="resultBox">
@@ -328,12 +372,20 @@
           </div>
           <textarea id="generatedDesc"></textarea>
         </div>
+
+        <div class="field-group">
+          <div class="result-header">
+            <label><strong>Miniatures Short (60 s max, clique pour choisir)</strong></label>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshThumbsBtn">↻ Nouvelles miniatures</button>
+          </div>
+          <div class="thumb-grid" id="thumbGrid"></div>
+        </div>
       </div>
     </div>
 
     <div class="card">
       <div class="step-title"><span>03</span> — Programmer sur YouTube</div>
-      <p style="color: var(--muted); font-size: 0.9rem;">Choisis dans combien de temps publier ta vidéo :</p>
+      <p style="color: var(--muted); font-size: 0.9rem;">Choisis dans combien de temps publier ta vidéo (non conçue pour les enfants) :</p>
 
       <div class="delay-buttons" id="delayButtons">
         <button type="button" class="delay-btn" data-min="10">10 min</button>
@@ -360,13 +412,16 @@
   <script>
     const GOOGLE_CLIENT_ID = "73035245319-a0c6cehmclb6d8port46rh3qu7fuiho4.apps.googleusercontent.com";
     const YT_SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload";
-    const YT_UPLOAD_ENDPOINT = window.YT_UPLOAD_ENDPOINT || null;
+    const MAX_THUMB_SECONDS = 60;
 
     let accessToken = sessionStorage.getItem("yt_access_token") || null;
     let selectedFile = null;
     let selectedMinutes = 15;
     let titleIndex = 0;
     let descIndex = 0;
+    let thumbBatch = 0;
+    let generatedThumbs = [];
+    let selectedThumbIndex = 0;
 
     const connectYouTubeBtn = document.getElementById("connectYouTubeBtn");
     const channelPill = document.getElementById("channelPill");
@@ -386,6 +441,7 @@
     const resultBox = document.getElementById("resultBox");
     const generatedTitle = document.getElementById("generatedTitle");
     const generatedDesc = document.getElementById("generatedDesc");
+    const thumbGrid = document.getElementById("thumbGrid");
     const selectedDelayLabel = document.getElementById("selectedDelayLabel");
     const scheduleBtn = document.getElementById("scheduleBtn");
     const progressWrap = document.getElementById("progressWrap");
@@ -511,7 +567,7 @@
       dropzone.classList.add("received");
       dropIcon.textContent = "✅";
       dropTitle.textContent = "Vidéo reçue !";
-      dropSubtitle.textContent = "Tu peux générer le titre et la description en dessous.";
+      dropSubtitle.textContent = "Tu peux générer titre, description et miniatures en dessous.";
       fileStatus.textContent = `${file.name} (${sizeMB} Mo)`;
       fileStatus.classList.add("ok");
       pickFileBtn.textContent = "Changer de vidéo";
@@ -529,7 +585,7 @@
         .map(t => t.trim().replace(/\s+/g, "").toLowerCase())
         .filter(Boolean)
         .map(t => (t.startsWith("#") ? t : `#${t}`));
-      const baseTags = ["#viral", "#pourtoi", "#trending", "#shorts", "#youtube"];
+      const baseTags = ["#shorts", "#viral", "#pourtoi", "#trending", "#youtube"];
       const tags = [...new Set([...customTags, ...baseTags])].slice(0, 6);
       return { topic, tags };
     }
@@ -553,7 +609,7 @@
       const variants = [
 `${topic} — Regarde bien jusqu'à la fin pour ne rien rater ! 👇
 
-Dans cette vidéo, je te montre tout ce qu'il faut savoir sur ${topic}. Si ça t'a plu, lâche un pouce bleu 👍, abonne-toi et active la cloche 🔔.
+Dans ce Short, je te montre tout ce qu'il faut savoir sur ${topic}. Si ça t'a plu, lâche un pouce bleu 👍, abonne-toi et active la cloche 🔔.
 
 💬 Dis-moi en commentaire ce que tu en penses !
 
@@ -565,20 +621,159 @@ Découvre les points clés, les pièges à éviter et ce que j'ai retenu en cond
 ${tagLine}`,
 `Format court & direct sur ${topic}. ⚡
 
-Sauvegarde cette vidéo pour la retrouver facilement et partage-la à un pote qui a besoin de la voir.
+Sauvegarde ce Short pour le retrouver facilement et partage-le à un pote qui a besoin de la voir.
 
 ${tagLine}`
       ];
       return variants[index % variants.length];
     }
 
-    generateBtn.addEventListener("click", () => {
+    // Extraction plafonnée aux 60 premières secondes pour les miniatures Short
+    async function extractFirstMinuteFrames(file, batch) {
+      return new Promise((resolve) => {
+        const video = document.createElement("video");
+        const url = URL.createObjectURL(file);
+        video.src = url;
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 720;
+        canvas.height = 1280;
+        const ctx = canvas.getContext("2d");
+        const frames = [];
+
+        video.onloadedmetadata = () => {
+          const rawDuration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : MAX_THUMB_SECONDS;
+          const capDuration = Math.min(rawDuration, MAX_THUMB_SECONDS);
+          const shift = (batch % 3) * 0.08;
+          const ratios = [0.0, 0.45, 0.85].map((r, i) =>
+            i === 0 ? 0 : Math.min(0.95, Math.max(0.05, r + shift))
+          );
+          const times = ratios.map((r) => Math.min(capDuration - 0.1, Math.max(0, capDuration * r)));
+
+          let idx = 0;
+          const step = () => {
+            if (idx >= times.length) {
+              URL.revokeObjectURL(url);
+              resolve(frames);
+              return;
+            }
+            video.currentTime = times[idx];
+            video.onseeked = () => {
+              ctx.fillStyle = "#09090f";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              const vw = video.videoWidth || 720;
+              const vh = video.videoHeight || 1280;
+              const scale = Math.max(canvas.width / vw, canvas.height / vh);
+              const dw = vw * scale;
+              const dh = vh * scale;
+              ctx.drawImage(video, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+              frames.push(canvas.toDataURL("image/jpeg", 0.9));
+              idx += 1;
+              step();
+            };
+          };
+          step();
+        };
+
+        video.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve([]);
+        };
+      });
+    }
+
+    async function generateThumbnails(batch) {
+      if (!selectedFile) return;
+      const { topic } = getContext();
+      const rawFrames = await extractFirstMinuteFrames(selectedFile, batch);
+
+      const palettes = [
+        [
+          { badge: "DÉBUT (SECOURS)", accent: "#7c5cff", label: "Début 0s (secours)" },
+          { badge: "HOOK 60S MAX", accent: "#ef4444", label: "Moment fort" },
+          { badge: "CLIMAX", accent: "#22c55e", label: "Fin de minute" }
+        ],
+        [
+          { badge: "DÉBUT (SECOURS)", accent: "#f59e0b", label: "Début 0s (secours)" },
+          { badge: "FOCUS", accent: "#06b6d4", label: "Variante B" },
+          { badge: "CHOC", accent: "#ec4899", label: "Variante C" }
+        ],
+        [
+          { badge: "DÉBUT (SECOURS)", accent: "#8b5cf6", label: "Début 0s (secours)" },
+          { badge: "ACTION", accent: "#f97316", label: "Variante D" },
+          { badge: "FINAL", accent: "#10b981", label: "Variante E" }
+        ]
+      ];
+      const styles = palettes[batch % palettes.length];
+
+      generatedThumbs = await Promise.all(
+        styles.map(async (st, i) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 720;
+          canvas.height = 1280;
+          const ctx = canvas.getContext("2d");
+
+          if (rawFrames[i]) {
+            const img = await new Promise((res) => {
+              const im = new Image();
+              im.onload = () => res(im);
+              im.src = rawFrames[i];
+            });
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          } else {
+            ctx.fillStyle = "#181826";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          ctx.fillRect(0, 0, canvas.width, 160);
+          ctx.fillRect(0, canvas.height - 260, canvas.width, 260);
+
+          ctx.fillStyle = st.accent;
+          ctx.fillRect(48, 56, 300, 56);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 26px sans-serif";
+          ctx.fillText(st.badge, 66, 94);
+
+          ctx.font = "bold 50px sans-serif";
+          ctx.fillText(topic.slice(0, 26).toUpperCase(), 48, canvas.height - 150);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+          const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.9));
+          return { dataUrl, blob, label: st.label, isFirstFrame: i === 0 };
+        })
+      );
+
+      selectedThumbIndex = 0;
+      renderThumbnails();
+    }
+
+    function renderThumbnails() {
+      thumbGrid.innerHTML = "";
+      generatedThumbs.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = "thumb-card" + (idx === selectedThumbIndex ? " selected" : "");
+        card.innerHTML = `<img src="${t.dataUrl}" alt="${t.label}" /><div class="thumb-label">${t.label}</div>`;
+        card.addEventListener("click", () => {
+          selectedThumbIndex = idx;
+          renderThumbnails();
+        });
+        thumbGrid.appendChild(card);
+      });
+    }
+
+    generateBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
       titleIndex = 0;
       descIndex = 0;
+      thumbBatch = 0;
       generatedTitle.value = buildTitleVariant(titleIndex);
       generatedDesc.value = buildDescriptionVariant(descIndex);
       resultBox.classList.add("visible");
+      await generateThumbnails(thumbBatch);
       resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
@@ -592,6 +787,11 @@ ${tagLine}`
       generatedDesc.value = buildDescriptionVariant(descIndex);
     });
 
+    document.getElementById("refreshThumbsBtn").addEventListener("click", async () => {
+      thumbBatch += 1;
+      await generateThumbnails(thumbBatch);
+    });
+
     document.querySelectorAll(".delay-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".delay-btn").forEach((b) => b.classList.remove("active"));
@@ -600,6 +800,22 @@ ${tagLine}`
         selectedDelayLabel.textContent = btn.textContent;
       });
     });
+
+    async function trySetThumbnail(videoId, thumbObj) {
+      if (!thumbObj?.blob) return false;
+      const res = await fetch(
+        `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "image/jpeg"
+          },
+          body: thumbObj.blob
+        }
+      );
+      return res.ok;
+    }
 
     async function uploadScheduledVideo() {
       if (!selectedFile) {
@@ -611,16 +827,16 @@ ${tagLine}`
         return;
       }
 
+      if (!generatedThumbs.length) {
+        await generateThumbnails(thumbBatch);
+      }
+
       const publishAt = new Date(Date.now() + selectedMinutes * 60000).toISOString();
       const title = (generatedTitle.value || selectedFile.name).slice(0, 100);
       const description = generatedDesc.value || "";
 
       const metadata = {
-        snippet: {
-          title,
-          description,
-          categoryId: "22"
-        },
+        snippet: { title, description, categoryId: "22" },
         status: {
           privacyStatus: "private",
           publishAt,
@@ -634,20 +850,6 @@ ${tagLine}`
       setBanner(`Envoi vers YouTube en cours (publication prévue dans ${selectedMinutes} min)...`);
 
       try {
-        if (YT_UPLOAD_ENDPOINT) {
-          const form = new FormData();
-          form.append("accessToken", accessToken);
-          form.append("metadata", JSON.stringify(metadata));
-          form.append("video", selectedFile);
-          const res = await fetch(YT_UPLOAD_ENDPOINT, { method: "POST", body: form });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Erreur relais d'upload");
-          progressBar.style.width = "100%";
-          setBanner(`Vidéo programmée sur YouTube (ID : ${data.id || "ok"}) pour ${new Date(publishAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`);
-          return;
-        }
-
-        // Init resumable upload YouTube Data API v3
         const initRes = await fetch(
           "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
           {
@@ -664,32 +866,46 @@ ${tagLine}`
 
         const uploadUrl = initRes.headers.get("Location");
         if (!initRes.ok || !uploadUrl) {
-          const errText = await initRes.text();
-          throw new Error(errText || "YouTube a refusé l'initialisation de l'upload");
+          throw new Error((await initRes.text()) || "Initialisation refusée");
         }
 
-        progressBar.style.width = "50%";
+        progressBar.style.width = "55%";
         const putRes = await fetch(uploadUrl, {
           method: "PUT",
           headers: { "Content-Type": selectedFile.type || "video/mp4" },
           body: selectedFile
         });
-
         if (!putRes.ok) {
-          const errText = await putRes.text();
-          throw new Error(errText || "Échec de l'envoi du fichier vidéo");
+          throw new Error((await putRes.text()) || "Échec envoi vidéo");
+        }
+        const videoData = await putRes.json();
+        const videoId = videoData.id;
+
+        progressBar.style.width = "85%";
+        const chosenThumb = generatedThumbs[selectedThumbIndex] || generatedThumbs[0];
+        let thumbApplied = false;
+        if (videoId && chosenThumb) {
+          try {
+            thumbApplied = await trySetThumbnail(videoId, chosenThumb);
+          } catch {
+            thumbApplied = false;
+          }
         }
 
-        const videoData = await putRes.json();
         progressBar.style.width = "100%";
         const timeStr = new Date(publishAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-        setBanner(`Vidéo envoyée et programmée sur YouTube (ID : ${videoData.id}) à ${timeStr}.`);
+
+        if (thumbApplied) {
+          setBanner(`Short programmé sur YouTube (ID : ${videoId}) à ${timeStr} avec la miniature choisie.`);
+        } else {
+          setBanner(
+            `Short programmé sur YouTube (ID : ${videoId}) à ${timeStr}. Ta chaîne n'a pas autorisé l'envoi de miniature personnalisée via l'API : repli sur le début de la vidéo (0 s).`,
+            true
+          );
+        }
       } catch (err) {
         progressBar.style.width = "0%";
-        setBanner(
-          `Upload direct bloqué depuis GitHub Pages (${err.message}). Vérifie que le scope youtube.upload est activé dans Google Cloud et que ton compte est en testeur, ou branche un petit backend/Worker sur YT_UPLOAD_ENDPOINT.`,
-          true
-        );
+        setBanner(`Erreur lors de la programmation : ${err.message}`, true);
       } finally {
         scheduleBtn.disabled = false;
       }
