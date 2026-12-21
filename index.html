@@ -168,6 +168,7 @@ footer{text-align:center;color:#656579;padding:35px;font-size:12px}
 <footer>YT MANAGER AI · Ton assistant intelligent YouTube</footer>
 
 <script>
+// Remplace TON_GOOGLE_CLIENT_ID par ton vrai Client ID OAuth Web (sans espaces)
 const GOOGLE_CLIENT_ID = "TON_GOOGLE_CLIENT_ID";
 const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 const STORAGE_KEY = "yt_manager_auth_v1";
@@ -178,7 +179,7 @@ let authState = null;
 function initGoogleClient() {
   if (!window.google?.accounts?.oauth2) return false;
   tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: GOOGLE_CLIENT_ID,
+    client_id: GOOGLE_CLIENT_ID.trim(),
     scope: YOUTUBE_SCOPE,
     callback: async (response) => {
       if (response.error) {
@@ -228,7 +229,8 @@ function connect(promptType = "consent") {
     alert("Ouvre cette page via un serveur local (ex: http://localhost:5500), pas en file://.");
     return;
   }
-  if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === "TON_GOOGLE_CLIENT_ID") {
+  const clientId = GOOGLE_CLIENT_ID.trim();
+  if (!clientId || clientId === "TON_GOOGLE_CLIENT_ID") {
     alert("Ajoute d'abord ton GOOGLE_CLIENT_ID dans le script.");
     return;
   }
@@ -241,7 +243,6 @@ function connect(promptType = "consent") {
 
 function switchChannel() {
   closeMenu();
-  // Force le sélecteur de compte / consentement Google pour changer de compte ou de chaîne de marque
   connect("select_account consent");
 }
 
@@ -362,3 +363,9 @@ function schedule(){
 </script>
 </body>
 </html>
+```[cite: 1]
+
+### Checklist rapide après le commit
+* **Origine OAuth** : vérifie dans Google Cloud Console que `[https://benitshimbu2-web.github.io](https://benitshimbu2-web.github.io)` figure bien dans *Authorized JavaScript origins* (et garde le compte Google de ta chaîne en testeur si l'écran de consentement est en mode *Testing*).
+* **Scope** : ton code actuel utilise `youtube.readonly`[cite: 1] (suffisant pour afficher le nom/avatar de la chaîne) ; pour publier une vidéo plus tard, il faudra passer à `youtube.upload` et re-valider l'écran de consentement.
+* **Cache GitHub Pages** : après le *Commit changes*, attends environ 1 minute puis fais `Ctrl + F5` sur `[https://benitshimbu2-web.github.io/ytmanager/](https://benitshimbu2-web.github.io/ytmanager/)`.
