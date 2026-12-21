@@ -168,8 +168,8 @@ footer{text-align:center;color:#656579;padding:35px;font-size:12px}
 <footer>YT MANAGER AI · Ton assistant intelligent YouTube</footer>
 
 <script>
-// Remplace TON_GOOGLE_CLIENT_ID par ton vrai Client ID OAuth Web (sans espaces)
-const GOOGLE_CLIENT_ID = "TON_GOOGLE_CLIENT_ID";
+// Client ID OAuth Web (sans espaces)
+const GOOGLE_CLIENT_ID = "73035245319-a0c6cehmclb6d8port46rh3qu7fuiho4.apps.googleusercontent.com";
 const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 const STORAGE_KEY = "yt_manager_auth_v1";
 
@@ -365,7 +365,4 @@ function schedule(){
 </html>
 ```[cite: 1]
 
-### Checklist rapide après le commit
-* **Origine OAuth** : vérifie dans Google Cloud Console que `[https://benitshimbu2-web.github.io](https://benitshimbu2-web.github.io)` figure bien dans *Authorized JavaScript origins* (et garde le compte Google de ta chaîne en testeur si l'écran de consentement est en mode *Testing*).
-* **Scope** : ton code actuel utilise `youtube.readonly`[cite: 1] (suffisant pour afficher le nom/avatar de la chaîne) ; pour publier une vidéo plus tard, il faudra passer à `youtube.upload` et re-valider l'écran de consentement.
-* **Cache GitHub Pages** : après le *Commit changes*, attends environ 1 minute puis fais `Ctrl + F5` sur `[https://benitshimbu2-web.github.io/ytmanager/](https://benitshimbu2-web.github.io/ytmanager/)`.
+Tu peux copier-coller ce bloc dans `auto.html`, commit sur GitHub, puis tester le bouton **Connecter YouTube** sur ta page GitHub Pages.
