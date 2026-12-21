@@ -292,6 +292,7 @@
       background: var(--success-bg);
       border: 1px solid var(--success);
       color: #86efac;
+      line-height: 1.45;
     }
 
     .status-banner.warn {
@@ -301,6 +302,7 @@
     }
 
     .status-banner.visible { display: block; }
+    .status-banner a { color: #fff; text-decoration: underline; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -323,7 +325,7 @@
   <div class="container">
     <div class="hero">
       <h1>Ta chaîne YouTube.<br><span>Gérée par l'IA.</span></h1>
-      <p>Dépose ton Short, génère titre, description et miniatures (max 60 s analysées), puis programme.</p>
+      <p>Dépose ton Short, génère titre, description et 3 miniatures (60 s max), puis programme.</p>
     </div>
 
     <div class="card">
@@ -339,7 +341,7 @@
     </div>
 
     <div class="card">
-      <div class="step-title"><span>02</span> — Générer Titre, Description & Miniatures Short</div>
+      <div class="step-title"><span>02</span> — Générer Titre, Description & 3 Miniatures Short</div>
 
       <div class="grid-2">
         <div>
@@ -353,7 +355,7 @@
       </div>
 
       <button type="button" class="btn btn-full" id="generateBtn" disabled>
-        ✨ Générer titre, description & miniatures
+        ✨ Générer titre, description & 3 miniatures
       </button>
 
       <div class="result-box" id="resultBox">
@@ -375,7 +377,7 @@
 
         <div class="field-group">
           <div class="result-header">
-            <label><strong>Miniatures Short (60 s max, clique pour choisir)</strong></label>
+            <label><strong>3 Miniatures Short (60 s max, clique pour choisir)</strong></label>
             <button type="button" class="btn btn-secondary btn-sm" id="refreshThumbsBtn">↻ Nouvelles miniatures</button>
           </div>
           <div class="thumb-grid" id="thumbGrid"></div>
@@ -448,8 +450,8 @@
     const progressBar = document.getElementById("progressBar");
     const scheduleStatus = document.getElementById("scheduleStatus");
 
-    function setBanner(message, isWarn = false) {
-      scheduleStatus.textContent = message;
+    function setBanner(html, isWarn = false) {
+      scheduleStatus.innerHTML = html;
       scheduleStatus.classList.toggle("warn", isWarn);
       scheduleStatus.classList.add("visible");
     }
@@ -567,7 +569,7 @@
       dropzone.classList.add("received");
       dropIcon.textContent = "✅";
       dropTitle.textContent = "Vidéo reçue !";
-      dropSubtitle.textContent = "Tu peux générer titre, description et miniatures en dessous.";
+      dropSubtitle.textContent = "Tu peux générer titre, description et 3 miniatures en dessous.";
       fileStatus.textContent = `${file.name} (${sizeMB} Mo)`;
       fileStatus.classList.add("ok");
       pickFileBtn.textContent = "Changer de vidéo";
@@ -628,7 +630,6 @@ ${tagLine}`
       return variants[index % variants.length];
     }
 
-    // Extraction plafonnée aux 60 premières secondes pour les miniatures Short
     async function extractFirstMinuteFrames(file, batch) {
       return new Promise((resolve) => {
         const video = document.createElement("video");
@@ -647,10 +648,8 @@ ${tagLine}`
         video.onloadedmetadata = () => {
           const rawDuration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : MAX_THUMB_SECONDS;
           const capDuration = Math.min(rawDuration, MAX_THUMB_SECONDS);
-          const shift = (batch % 3) * 0.08;
-          const ratios = [0.0, 0.45, 0.85].map((r, i) =>
-            i === 0 ? 0 : Math.min(0.95, Math.max(0.05, r + shift))
-          );
+          const shift = (batch % 3) * 0.1;
+          const ratios = [0.12, 0.48, 0.85].map((r) => Math.min(0.95, Math.max(0.05, r + shift)));
           const times = ratios.map((r) => Math.min(capDuration - 0.1, Math.max(0, capDuration * r)));
 
           let idx = 0;
@@ -692,19 +691,19 @@ ${tagLine}`
 
       const palettes = [
         [
-          { badge: "DÉBUT (SECOURS)", accent: "#7c5cff", label: "Début 0s (secours)" },
-          { badge: "HOOK 60S MAX", accent: "#ef4444", label: "Moment fort" },
-          { badge: "CLIMAX", accent: "#22c55e", label: "Fin de minute" }
+          { badge: "IA #1 • HOOK", accent: "#7c5cff", label: "Miniature IA 1" },
+          { badge: "IA #2 • ACTION", accent: "#ef4444", label: "Miniature IA 2" },
+          { badge: "IA #3 • TWIST", accent: "#22c55e", label: "Miniature IA 3" }
         ],
         [
-          { badge: "DÉBUT (SECOURS)", accent: "#f59e0b", label: "Début 0s (secours)" },
-          { badge: "FOCUS", accent: "#06b6d4", label: "Variante B" },
-          { badge: "CHOC", accent: "#ec4899", label: "Variante C" }
+          { badge: "IA #1 • FLASH", accent: "#f59e0b", label: "Variante B1" },
+          { badge: "IA #2 • FOCUS", accent: "#06b6d4", label: "Variante B2" },
+          { badge: "IA #3 • CHOC", accent: "#ec4899", label: "Variante B3" }
         ],
         [
-          { badge: "DÉBUT (SECOURS)", accent: "#8b5cf6", label: "Début 0s (secours)" },
-          { badge: "ACTION", accent: "#f97316", label: "Variante D" },
-          { badge: "FINAL", accent: "#10b981", label: "Variante E" }
+          { badge: "IA #1 • NÉON", accent: "#8b5cf6", label: "Variante C1" },
+          { badge: "IA #2 • BOOST", accent: "#f97316", label: "Variante C2" },
+          { badge: "IA #3 • FINAL", accent: "#10b981", label: "Variante C3" }
         ]
       ];
       const styles = palettes[batch % palettes.length];
@@ -743,7 +742,7 @@ ${tagLine}`
 
           const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
           const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.9));
-          return { dataUrl, blob, label: st.label, isFirstFrame: i === 0 };
+          return { dataUrl, blob, label: st.label };
         })
       );
 
@@ -894,12 +893,15 @@ ${tagLine}`
 
         progressBar.style.width = "100%";
         const timeStr = new Date(publishAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const studioUrl = `https://studio.youtube.com/video/${videoId}/edit`;
 
         if (thumbApplied) {
-          setBanner(`Short programmé sur YouTube (ID : ${videoId}) à ${timeStr} avec la miniature choisie.`);
+          setBanner(
+            `Short programmé sur YouTube (ID : <strong>${videoId}</strong>) à ${timeStr} avec la miniature choisie. <a href="${studioUrl}" target="_blank" rel="noopener">Ouvrir dans YouTube Studio</a>`
+          );
         } else {
           setBanner(
-            `Short programmé sur YouTube (ID : ${videoId}) à ${timeStr}. Ta chaîne n'a pas autorisé l'envoi de miniature personnalisée via l'API : repli sur le début de la vidéo (0 s).`,
+            `Short programmé sur YouTube (ID : <strong>${videoId}</strong>) à ${timeStr}. Ta chaîne n'autorise pas l'envoi de miniature personnalisée via l'API : aucune miniature n'a été importée depuis le site. Va directement sur le Short dans <a href="${studioUrl}" target="_blank" rel="noopener">YouTube Studio</a> pour choisir parmi les miniatures proposées par YouTube.`,
             true
           );
         }
