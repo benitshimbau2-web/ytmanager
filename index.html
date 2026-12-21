@@ -40,12 +40,7 @@
       z-index: 20;
     }
 
-    .logo {
-      font-weight: 800;
-      letter-spacing: 1px;
-      font-size: 1.05rem;
-    }
-
+    .logo { font-weight: 800; letter-spacing: 1px; font-size: 1.05rem; }
     .logo span { color: var(--primary); }
 
     .auth-area { position: relative; }
@@ -103,11 +98,7 @@
     .account-menu button:hover { background: #26263d; }
     .account-menu button.danger { color: #f87171; }
 
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 36px 20px;
-    }
+    .container { max-width: 780px; margin: 0 auto; padding: 36px 20px; }
 
     .hero { text-align: center; margin-bottom: 36px; }
     .hero h1 { font-size: 2.2rem; line-height: 1.2; margin-bottom: 10px; }
@@ -281,7 +272,6 @@
       <p>Dépose ta vidéo, génère un titre et une description viraux, puis programme la publication.</p>
     </div>
 
-    <!-- ÉTAPE 1 : IMPORT -->
     <div class="card">
       <div class="step-title"><span>01</span> — Importer la vidéo</div>
       <input type="file" id="videoInput" accept="video/*,.mp4,.mov,.mkv,.webm" style="display: none;" />
@@ -294,7 +284,6 @@
       </div>
     </div>
 
-    <!-- ÉTAPE 2 : GÉNÉRER TITRE & DESCRIPTION -->
     <div class="card">
       <div class="step-title"><span>02</span> — Générer Titre & Description viraux</div>
 
@@ -332,7 +321,6 @@
       </div>
     </div>
 
-    <!-- ÉTAPE 3 : PROGRAMMER -->
     <div class="card">
       <div class="step-title"><span>03</span> — Programmer la publication</div>
       <p style="color: var(--muted); font-size: 0.9rem;">Choisis dans combien de temps publier ta vidéo :</p>
@@ -359,8 +347,7 @@
   </div>
 
   <script>
-    // Remplace par ton Client ID Google Cloud si ce n'est pas déjà injecté par ton build/repo
-    const GOOGLE_CLIENT_ID = window.YT_CLIENT_ID || "TON_CLIENT_ID_GOOGLE.apps.googleusercontent.com";
+    const GOOGLE_CLIENT_ID = "73035245319-a0c6cehmclb6d8port46rh3qu7fuiho4.apps.googleusercontent.com";
     const YT_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 
     let accessToken = sessionStorage.getItem("yt_access_token") || null;
@@ -390,7 +377,6 @@
     const selectedDelayLabel = document.getElementById("selectedDelayLabel");
     const scheduleStatus = document.getElementById("scheduleStatus");
 
-    // --- Auth YouTube (GIS token flow + récupération de la chaîne) ---
     function loadGisScript(callback) {
       if (window.google?.accounts?.oauth2) return callback();
       const s = document.createElement("script");
@@ -484,7 +470,6 @@
     }
     if (accessToken) loadChannelProfile();
 
-    // --- Import vidéo ---
     pickFileBtn.addEventListener("click", (e) => { e.stopPropagation(); videoInput.click(); });
     dropzone.addEventListener("click", () => videoInput.click());
     videoInput.addEventListener("change", (e) => {
@@ -514,7 +499,6 @@
       generateBtn.disabled = false;
     }
 
-    // --- Génération & Refresh indépendants ---
     function getContext() {
       const rawTopic = topicInput.value.trim() || (selectedFile ? selectedFile.name.replace(/\.[^/.]+$/, "") : "cette vidéo");
       const topic = rawTopic.charAt(0).toUpperCase() + rawTopic.slice(1);
@@ -586,7 +570,6 @@ ${tagLine}`
       generatedDesc.value = buildDescriptionVariant(descIndex);
     });
 
-    // --- Programmation ---
     document.querySelectorAll(".delay-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".delay-btn").forEach((b) => b.classList.remove("active"));
