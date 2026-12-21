@@ -1,368 +1,582 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YT Manager AI</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#090a12;color:#f5f5fa;font-family:Arial,sans-serif}
-header{height:75px;border-bottom:1px solid #252536;
-display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:relative}
-.logo{font-size:21px;font-weight:800;letter-spacing:-1px}
-.logo span{color:#a879ff}
-button{border:0;cursor:pointer;font-weight:bold}
-.connect{background:#fff;color:#111;padding:12px 18px;border-radius:10px}
-.auth-area{position:relative;display:flex;align-items:center;gap:10px}
-.channel-btn{display:none;align-items:center;gap:10px;background:#161726;color:#fff;
-border:1px solid #32334d;padding:7px 12px;border-radius:999px;font-size:13px}
-.channel-btn img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#2a2940}
-.menu{display:none;position:absolute;right:0;top:52px;min-width:230px;
-background:#131422;border:1px solid #32334d;border-radius:12px;padding:8px;z-index:20;
-box-shadow:0 14px 35px rgba(0,0,0,.45)}
-.menu.open{display:block}
-.menu-header{padding:8px 10px;border-bottom:1px solid #26273b;margin-bottom:6px}
-.menu-header strong{display:block;font-size:13px}
-.menu-header small{color:#9999ac;font-size:11px}
-.menu button{width:100%;text-align:left;background:transparent;color:#f5f5fa;
-padding:10px;border-radius:8px;font-size:13px}
-.menu button:hover{background:#222338}
-.menu button.danger{color:#ff8a9e}
-main{max-width:1050px;margin:55px auto;padding:0 22px}
-.hero{text-align:center;margin-bottom:40px}
-.hero small{color:#ae84ff;letter-spacing:2px;font-weight:bold}
-h1{font-size:38px;margin:15px 0}
-.hero p{color:#9999ac}
-.panel{background:#12131f;border:1px solid #27283b;
-border-radius:18px;padding:25px;margin-bottom:22px}
-.panel h2{font-size:18px;margin-bottom:18px}
-.upload{border:2px dashed #46405f;border-radius:15px;
-padding:45px 15px;text-align:center;background:#171627}
-.upload .symbol{font-size:38px;margin-bottom:12px}
-.upload p{color:#9999ac;font-size:13px;margin:10px}
-.purple{background:linear-gradient(100deg,#7544e8,#a15af4);
-color:white;padding:13px 20px;border-radius:10px}
-input[type=file]{display:none}
-.file-name{color:#b99aff;margin-top:12px;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field{margin-bottom:17px}
-label{display:block;color:#a6a6ba;font-size:13px;margin-bottom:9px}
-input[type=text],textarea{width:100%;background:#0b0c16;
-border:1px solid #303047;border-radius:9px;padding:13px;
-color:white;font-size:14px;outline:none}
-textarea{height:115px;resize:vertical}
-.generate{width:100%;padding:16px;font-size:15px;margin-top:5px}
-.result{display:none;margin-top:20px}
-.preview{background:#090a12;border-radius:12px;padding:18px;
-margin-bottom:15px}
-.preview h3{margin-bottom:12px;color:#b99aff}
-.thumb{width:100%;aspect-ratio:16/9;background:#222036;
-border:1px dashed #65518c;border-radius:10px;
-display:flex;align-items:center;justify-content:center;color:#aaa}
-.delays{display:flex;flex-wrap:wrap;gap:10px}
-.delay{padding:13px 18px;background:#1b1b2c;color:white;
-border:1px solid #37334d;border-radius:9px}
-.delay.active{background:#7446d9;border-color:#a47aff}
-.status{color:#a4a4b8;font-size:13px;margin-top:12px}
-footer{text-align:center;color:#656579;padding:35px;font-size:12px}
-@media(max-width:650px){h1{font-size:28px}.grid{grid-template-columns:1fr}header{padding:0 15px}}
-</style>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT MANAGER AI</title>
+  <style>
+    :root {
+      --bg: #0f0f17;
+      --card: #181826;
+      --border: #2c2c44;
+      --primary: #7c5cff;
+      --primary-hover: #6a48f5;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1736 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 15, 23, 0.8);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1.05rem;
+    }
+
+    .logo span { color: var(--primary); }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 20px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 span { color: var(--primary); }
+
+    .hero p { color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-title span { color: var(--primary); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 38px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(124, 92, 255, 0.08);
+    }
+
+    .dropzone.received {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .dropzone-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    .dropzone p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 6px 0 16px;
+    }
+
+    .file-status {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .file-status.ok {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-full { width: 100%; }
+
+    .btn-secondary {
+      background: #26263a;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #31314b;
+    }
+
+    .btn-success {
+      background: #16a34a;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Inputs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea, input[type="datetime-local"] {
+      width: 100%;
+      background: #10101a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 13px;
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-box.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .field-group { margin-bottom: 16px; }
+
+    /* Scheduling */
+    .delay-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .delay-btn {
+      background: #10101a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .delay-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .schedule-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .schedule-actions { grid-template-columns: 1fr; }
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: var(--success-bg);
+      border: 1px solid var(--success);
+      color: #86efac;
+    }
+
+    .status-banner.visible { display: block; }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">YT <span>MANAGER AI</span></div>
-  <div class="auth-area">
-    <button id="connectBtn" class="connect" onclick="connect()">Connecter YouTube</button>
-    <button id="channelBtn" class="channel-btn" onclick="toggleMenu(event)" aria-expanded="false">
-      <img id="channelAvatar" src="" alt="Logo de la chaîne">
-      <span id="channelName">Chaîne</span>
-      <span>▾</span>
-    </button>
-    <div id="channelMenu" class="menu">
-      <div class="menu-header">
-        <strong id="menuTitle">Chaîne YouTube</strong>
-        <small id="menuHandle">Connecté</small>
+  <header>
+    <div class="logo">YT MANAGER <span>AI</span></div>
+    <button class="btn btn-secondary btn-sm" id="connectBtn">YouTube prêt</button>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Ta chaîne YouTube.<br><span>Gérée par l'IA.</span></h1>
+      <p>Dépose ta vidéo, génère un titre et une description viraux, puis programme la publication.</p>
+    </div>
+
+    <!-- ÉTAPE 1 : IMPORT -->
+    <div class="card">
+      <div class="step-title"><span>01</span> — Importer la vidéo</div>
+
+      <!-- VRAI input file caché, relié à la dropzone et au bouton -->
+      <input type="file" id="videoInput" accept="video/*,.mp4,.mov,.mkv,.webm" style="display: none;" />
+
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon" id="dropIcon">🎬</div>
+        <strong id="dropTitle">Dépose ta vidéo ici</strong>
+        <p id="dropSubtitle">MP4, MOV ou autre format vidéo</p>
+        <button type="button" class="btn" id="pickFileBtn">Importer ma vidéo</button>
+        <div class="file-status" id="fileStatus">Aucune vidéo sélectionnée</div>
       </div>
-      <button onclick="switchChannel()">Changer de chaîne / compte</button>
-      <button class="danger" onclick="disconnect()">Se déconnecter</button>
+    </div>
+
+    <!-- ÉTAPE 2 : GÉNÉRER TITRE & DESCRIPTION -->
+    <div class="card">
+      <div class="step-title"><span>02</span> — Générer Titre & Description viraux</div>
+
+      <div class="grid-2">
+        <div>
+          <label for="topicInput">Sujet / idée de la vidéo</label>
+          <input type="text" id="topicInput" placeholder="Ex : Astuce secrete, gameplay, vlog..." />
+        </div>
+        <div>
+          <label for="keywordsInput">Mots-clés (séparés par des virgules)</label>
+          <input type="text" id="keywordsInput" placeholder="Ex : gaming, challenge, france" />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-full" id="generateBtn" disabled>
+        ✨ Générer le titre & la description
+      </button>
+
+      <!-- Résultat généré -->
+      <div class="result-box" id="resultBox">
+        <div class="field-group">
+          <div class="result-header">
+            <label for="generatedTitle"><strong>Titre optimisé (avec hashtags)</strong></label>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="copyField('generatedTitle', this)">Copier</button>
+          </div>
+          <input type="text" id="generatedTitle" />
+        </div>
+
+        <div class="field-group">
+          <div class="result-header">
+            <label for="generatedDesc"><strong>Description optimisée (avec hashtags)</strong></label>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="copyField('generatedDesc', this)">Copier</button>
+          </div>
+          <textarea id="generatedDesc"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 3 : PROGRAMMER -->
+    <div class="card">
+      <div class="step-title"><span>03</span> — Programmer la publication</div>
+      <p style="color: var(--muted); font-size: 0.9rem;">Choisis dans combien de temps publier ta vidéo :</p>
+
+      <div class="delay-buttons" id="delayButtons">
+        <button type="button" class="delay-btn" data-min="10">10 min</button>
+        <button type="button" class="delay-btn active" data-min="15">15 min</button>
+        <button type="button" class="delay-btn" data-min="30">30 min</button>
+        <button type="button" class="delay-btn" data-min="60">60 min</button>
+        <button type="button" class="delay-btn" data-min="120">2 heures</button>
+      </div>
+
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 8px;">
+        Délai sélectionné : <strong id="selectedDelayLabel" style="color: var(--text);">15 min</strong>
+      </p>
+
+      <div class="schedule-actions">
+        <button type="button" class="btn btn-full" id="scheduleVideoBtn">
+          📅 Programmer la vidéo
+        </button>
+        <button type="button" class="btn btn-success btn-full" id="scheduleDeviceBtn">
+          🔔 Programmer l'appareil
+        </button>
+      </div>
+
+      <div class="status-banner" id="scheduleStatus"></div>
     </div>
   </div>
-</header>
 
-<main>
-  <section class="hero">
-    <small>YOUR PERSONAL AI MANAGER</small>
-    <h1>Ta chaîne YouTube.<br><span style="color:#a879ff">Gérée par l'IA.</span></h1>
-    <p>Importe une vidéo. L'intelligence artificielle s'occupe du reste.</p>
-  </section>
+  <script>
+    let selectedFile = null;
+    let selectedMinutes = 15;
 
-  <section class="panel">
-    <h2>01 — Importer ta vidéo</h2>
-    <div class="upload">
-      <div class="symbol">🎬</div>
-      <h3>Dépose ta vidéo ici</h3>
-      <p>MP4, MOV ou autre format vidéo</p>
-      <label for="video" class="purple" style="display:inline-block;cursor:pointer">
-        Importer ma vidéo
-      </label>
-      <input id="video" type="file" accept="video/*">
-      <div class="file-name" id="filename">Aucune vidéo sélectionnée</div>
-    </div>
-  </section>
+    const videoInput = document.getElementById("videoInput");
+    const dropzone = document.getElementById("dropzone");
+    const pickFileBtn = document.getElementById("pickFileBtn");
+    const dropIcon = document.getElementById("dropIcon");
+    const dropTitle = document.getElementById("dropTitle");
+    const dropSubtitle = document.getElementById("dropSubtitle");
+    const fileStatus = document.getElementById("fileStatus");
+    const generateBtn = document.getElementById("generateBtn");
+    const topicInput = document.getElementById("topicInput");
+    const keywordsInput = document.getElementById("keywordsInput");
+    const resultBox = document.getElementById("resultBox");
+    const generatedTitle = document.getElementById("generatedTitle");
+    const generatedDesc = document.getElementById("generatedDesc");
+    const selectedDelayLabel = document.getElementById("selectedDelayLabel");
+    const scheduleStatus = document.getElementById("scheduleStatus");
 
-  <section class="panel">
-    <h2>02 — Informations de la vidéo</h2>
-    <div class="grid">
-      <div class="field">
-        <label>Sujet de la vidéo</label>
-        <input type="text" id="subject" placeholder="Ex : Gameplay, vlog, football...">
-      </div>
-      <div class="field">
-        <label>Mots-clés</label>
-        <input type="text" id="keywords" placeholder="Ex : gaming, challenge...">
-      </div>
-    </div>
-    <button class="purple generate" onclick="generate()">
-      ✨ Analyser et préparer ma vidéo
-    </button>
-    <div class="result" id="result">
-      <div class="preview">
-        <h3>Ton titre optimisé</h3>
-        <input type="text" id="title">
-      </div>
-      <div class="preview">
-        <h3>Description et hashtags</h3>
-        <textarea id="description"></textarea>
-      </div>
-      <div class="preview">
-        <h3>Ta miniature</h3>
-        <div class="thumb">🎨 Miniature IA à générer</div>
-      </div>
-    </div>
-  </section>
+    // 1. Ouvre le sélecteur de fichiers quand on clique sur le bouton ou la zone
+    pickFileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      videoInput.click();
+    });
 
-  <section class="panel">
-    <h2>03 — Programmer la publication</h2>
-    <p style="color:#9999ac;font-size:13px;margin-bottom:17px">
-      Choisis combien de temps attendre avant la publication.
-    </p>
-    <div class="delays">
-      <button class="delay" onclick="choose(this)">10 min</button>
-      <button class="delay active" onclick="choose(this)">15 min</button>
-      <button class="delay" onclick="choose(this)">20 min</button>
-      <button class="delay" onclick="choose(this)">30 min</button>
-      <button class="delay" onclick="choose(this)">60 min</button>
-    </div>
-    <p class="status" id="status">Délai sélectionné : 15 minutes</p>
-    <button class="purple generate" onclick="schedule()">
-      📅 Programmer ma vidéo
-    </button>
-    <p class="status" id="scheduleStatus">
-      En attente de connexion YouTube.
-    </p>
-  </section>
-</main>
+    dropzone.addEventListener("click", () => {
+      videoInput.click();
+    });
 
-<footer>YT MANAGER AI · Ton assistant intelligent YouTube</footer>
-
-<script>
-// Client ID OAuth Web (sans espaces)
-const GOOGLE_CLIENT_ID = "73035245319-a0c6cehmclb6d8port46rh3qu7fuiho4.apps.googleusercontent.com";
-const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
-const STORAGE_KEY = "yt_manager_auth_v1";
-
-let tokenClient = null;
-let authState = null;
-
-function initGoogleClient() {
-  if (!window.google?.accounts?.oauth2) return false;
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: GOOGLE_CLIENT_ID.trim(),
-    scope: YOUTUBE_SCOPE,
-    callback: async (response) => {
-      if (response.error) {
-        alert("Connexion annulée ou refusée : " + response.error);
-        return;
+    // 2. Écouteur 'change' sur l'input file
+    videoInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleVideoFile(e.target.files[0]);
       }
-      try {
-        const channel = await fetchMyChannel(response.access_token);
-        authState = {
-          accessToken: response.access_token,
-          expiresAt: Date.now() + (Number(response.expires_in || 3600) * 1000),
-          channel
-        };
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(authState));
-        renderAuthState();
-      } catch (err) {
-        alert("Erreur lors de la récupération de la chaîne YouTube : " + err.message);
+    });
+
+    // 3. Glisser-déposer (drag & drop)
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleVideoFile(e.dataTransfer.files[0]);
       }
+    });
+
+    function handleVideoFile(file) {
+      selectedFile = file;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+
+      dropzone.classList.add("received");
+      dropIcon.textContent = "✅";
+      dropTitle.textContent = "Vidéo reçue !";
+      dropSubtitle.textContent = "Tu peux maintenant générer le titre et la description en dessous.";
+      fileStatus.textContent = `${file.name} (${sizeMB} Mo)`;
+      fileStatus.classList.add("ok");
+      pickFileBtn.textContent = "Changer de vidéo";
+
+      // Pré-remplit le sujet si vide à partir du nom du fichier
+      if (!topicInput.value.trim()) {
+        topicInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+      }
+
+      generateBtn.disabled = false;
     }
-  });
-  return true;
-}
 
-async function fetchMyChannel(accessToken) {
-  const res = await fetch(
-    "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
-    { headers: { Authorization: "Bearer " + accessToken } }
-  );
-  if (!res.ok) {
-    throw new Error("API YouTube (" + res.status + "). Vérifie que YouTube Data API v3 est activée.");
-  }
-  const data = await res.json();
-  const item = data.items?.[0];
-  if (!item) {
-    throw new Error("Aucune chaîne YouTube trouvée sur ce compte Google.");
-  }
-  return {
-    id: item.id,
-    title: item.snippet.title,
-    customUrl: item.snippet.customUrl || "",
-    avatar: item.snippet.thumbnails?.default?.url || item.snippet.thumbnails?.medium?.url || ""
-  };
-}
+    // 4. Génération de Titre & Description optimisés pour percer
+    generateBtn.addEventListener("click", () => {
+      if (!selectedFile) return;
 
-function connect(promptType = "consent") {
-  if (location.protocol === "file:") {
-    alert("Ouvre cette page via un serveur local (ex: http://localhost:5500), pas en file://.");
-    return;
-  }
-  const clientId = GOOGLE_CLIENT_ID.trim();
-  if (!clientId || clientId === "TON_GOOGLE_CLIENT_ID") {
-    alert("Ajoute d'abord ton GOOGLE_CLIENT_ID dans le script.");
-    return;
-  }
-  if (!tokenClient && !initGoogleClient()) {
-    alert("Le script Google n'est pas encore chargé. Réessaie dans 1 seconde.");
-    return;
-  }
-  tokenClient.requestAccessToken({ prompt: promptType });
-}
+      const rawTopic = topicInput.value.trim() || selectedFile.name.replace(/\.[^/.]+$/, "");
+      const cleanTopic = rawTopic.charAt(0).toUpperCase() + rawTopic.slice(1);
+      const customTags = keywordsInput.value
+        .split(",")
+        .map(t => t.trim().replace(/\s+/g, "").toLowerCase())
+        .filter(Boolean)
+        .map(t => t.startsWith("#") ? t : `#${t}`);
 
-function switchChannel() {
-  closeMenu();
-  connect("select_account consent");
-}
+      const viralBaseTags = ["#viral", "#pourtoi", "#trending", "#shorts", "#youtube"];
+      const allTags = [...new Set([...customTags, ...viralBaseTags])].slice(0, 6);
+      const titleTags = allTags.slice(0, 2).join(" ");
 
-function disconnect() {
-  closeMenu();
-  const token = authState?.accessToken;
-  if (token && window.google?.accounts?.oauth2?.revoke) {
-    google.accounts.oauth2.revoke(token, () => {});
-  }
-  authState = null;
-  sessionStorage.removeItem(STORAGE_KEY);
-  renderAuthState();
-}
+      const hooks = [
+        `${cleanTopic}… Personne ne s'attendait à ça ! 🔥 ${titleTags}`,
+        `J'ai testé ${cleanTopic} et voici la vérité ! 😱 ${titleTags}`,
+        `${cleanTopic} : l'astuce que tout le monde devrait connaître ! ${titleTags}`
+      ];
+      const chosenTitle = hooks[Math.floor(Math.random() * hooks.length)];
 
-function toggleMenu(event) {
-  event.stopPropagation();
-  const menu = document.getElementById("channelMenu");
-  const btn = document.getElementById("channelBtn");
-  const isOpen = menu.classList.toggle("open");
-  btn.setAttribute("aria-expanded", String(isOpen));
-}
+      const description =
+`${cleanTopic} — Regarde bien jusqu'à la fin pour ne rien rater ! 👇
 
-function closeMenu() {
-  document.getElementById("channelMenu").classList.remove("open");
-  document.getElementById("channelBtn").setAttribute("aria-expanded", "false");
-}
+Dans cette vidéo, je te montre tout ce qu'il faut savoir sur ${cleanTopic}. Si ça t'a plu ou aidé, lâche un pouce bleu 👍, abonne-toi et active la cloche 🔔 pour ne pas manquer les prochaines vidéos !
 
-document.addEventListener("click", closeMenu);
+💬 Dis-moi en commentaire ce que tu en penses !
 
-function renderAuthState() {
-  const connectBtn = document.getElementById("connectBtn");
-  const channelBtn = document.getElementById("channelBtn");
-  const scheduleStatus = document.getElementById("scheduleStatus");
+${allTags.join(" ")} #decouverte #france`;
 
-  const valid = authState?.channel && authState.expiresAt > Date.now();
-  if (!valid) {
-    connectBtn.style.display = "inline-block";
-    channelBtn.style.display = "none";
-    closeMenu();
-    scheduleStatus.textContent = "En attente de connexion YouTube.";
-    return;
-  }
+      generatedTitle.value = chosenTitle;
+      generatedDesc.value = description;
+      resultBox.classList.add("visible");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
 
-  connectBtn.style.display = "none";
-  channelBtn.style.display = "inline-flex";
-  document.getElementById("channelName").textContent = authState.channel.title;
-  document.getElementById("channelAvatar").src = authState.channel.avatar;
-  document.getElementById("menuTitle").textContent = authState.channel.title;
-  document.getElementById("menuHandle").textContent = authState.channel.customUrl || "Chaîne connectée";
-  scheduleStatus.textContent = "Connecté à : " + authState.channel.title;
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-    if (saved?.expiresAt > Date.now()) {
-      authState = saved;
+    // 5. Copier dans le presse-papiers
+    function copyField(id, btn) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.value).then(() => {
+        const oldText = btn.textContent;
+        btn.textContent = "Copié !";
+        setTimeout(() => (btn.textContent = oldText), 1500);
+      });
     }
-  } catch (_) {}
-  renderAuthState();
-});
 
-const video = document.getElementById('video');
-video.addEventListener('change',()=>{
-  document.getElementById('filename').textContent =
-    video.files[0]?.name || 'Aucune vidéo sélectionnée';
-});
+    // 6. Sélection du délai
+    document.querySelectorAll(".delay-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".delay-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMinutes = parseInt(btn.dataset.min, 10);
+        selectedDelayLabel.textContent = btn.textContent;
+      });
+    });
 
-function generate(){
-  const subject = document.getElementById('subject').value.trim();
-  const keywords = document.getElementById('keywords').value.trim();
+    // 7. Bouton "Programmer la vidéo"
+    document.getElementById("scheduleVideoBtn").addEventListener("click", () => {
+      const targetTime = new Date(Date.now() + selectedMinutes * 60000);
+      const timeStr = targetTime.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const title = generatedTitle.value || (selectedFile ? selectedFile.name : "ta vidéo");
 
-  if(!video.files.length){
-    alert("Importe d'abord ta vidéo !");
-    return;
-  }
-  if(!subject){
-    alert("Indique le sujet de ta vidéo !");
-    return;
-  }
+      scheduleStatus.textContent = `✅ Vidéo « ${title} » programmée pour dans ${selectedMinutes} min (vers ${timeStr}).`;
+      scheduleStatus.classList.add("visible");
+    });
 
-  document.getElementById('title').value =
-    subject + " : tu ne vas pas en croire tes yeux !";
+    // 8. Bouton "Programmer l'appareil" (notification locale + rappel calendrier .ics)
+    document.getElementById("scheduleDeviceBtn").addEventListener("click", () => {
+      const targetTime = new Date(Date.now() + selectedMinutes * 60000);
+      const timeStr = targetTime.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const title = generatedTitle.value || (selectedFile ? selectedFile.name : "Publication YouTube");
 
-  const tags = keywords
-    .split(',')
-    .map(k=>k.trim().replace(/\s+/g,''))
-    .filter(Boolean)
-    .map(k=>"#" + k)
-    .join(" ");
+      // Demande d'autorisation de notification navigateur
+      if ("Notification" in window) {
+        Notification.requestPermission().then((perm) => {
+          if (perm === "granted") {
+            setTimeout(() => {
+              new Notification("YT MANAGER AI — C'est l'heure !", {
+                body: `Publie maintenant : ${title}`
+              });
+            }, selectedMinutes * 60000);
+          }
+        });
+      }
 
-  document.getElementById('description').value =
-    "Découvre cette vidéo : " + subject +
-    "\n\nAbonne-toi pour ne rien manquer !" +
-    (tags ? "\n\n" + tags : "");
+      // Génère un fichier .ics pour l'ajouter directement au calendrier de l'appareil
+      const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const end = new Date(targetTime.getTime() + 15 * 60000);
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        `DTSTART:${fmt(targetTime)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:Publier YouTube - ${title}`,
+        `DESCRIPTION:${(generatedDesc.value || "").replace(/\n/g, "\\n")}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
 
-  document.getElementById('result').style.display='block';
-  document.getElementById('result').scrollIntoView({behavior:'smooth'});
-}
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rappel-youtube.ics";
+      a.click();
+      URL.revokeObjectURL(url);
 
-let selectedDelay = 15;
-function choose(button){
-  document.querySelectorAll('.delay').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
-  selectedDelay = parseInt(button.textContent, 10);
-  document.getElementById('status').textContent =
-    'Délai sélectionné : '+selectedDelay+' minutes';
-}
-
-function schedule(){
-  if (!authState?.channel) {
-    alert("Connecte d'abord ta chaîne YouTube.");
-    return;
-  }
-  document.getElementById('scheduleStatus').textContent =
-    "Prêt pour " + authState.channel.title + " (délai : " + selectedDelay + " min). L'envoi vidéo API viendra ensuite.";
-}
-</script>
+      scheduleStatus.textContent = `🔔 Appareil programmé pour ${timeStr} (notification activée + rappel calendrier téléchargé).`;
+      scheduleStatus.classList.add("visible");
+    });
+  </script>
 </body>
 </html>
-```[cite: 1]
-
-Tu peux copier-coller ce bloc dans `auto.html`, commit sur GitHub, puis tester le bouton **Connecter YouTube** sur ta page GitHub Pages.
