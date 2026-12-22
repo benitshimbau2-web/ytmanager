@@ -2298,6 +2298,8 @@ async function lancer(){
   boite.dataset.etat='pret';
 }
 window.creation={debut,lancer,echec(){tour++;boite.dataset.etat='attente'}};
+/* histoire créée pendant le chargement de la page : on prépare quand même l'aperçu */
+if(document.getElementById('storyBox').value.trim())lancer();
 document.getElementById('generateIdeaBtn').addEventListener('click',()=>boite.scrollIntoView({behavior:'smooth',block:'nearest'}));
 })();
 </script>
