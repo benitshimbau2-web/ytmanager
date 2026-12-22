@@ -1,0 +1,25 @@
+CINEMA3D STUDIO — CORRECTIF GRADIUM
+
+IMPORTANT
+- Cette version doit être lancée via le petit serveur local fourni. Ne double-clique pas directement sur le HTML.
+- Installer Node.js 20 LTS (https://nodejs.org) si nécessaire.
+- Double-cliquer sur DEMARRER_CINEMA3D.bat.
+- Le navigateur ouvre http://127.0.0.1:8787.
+- Laisser la fenêtre noire ouverte pendant l'utilisation.
+- Dans Configuration API > Gradium, coller la clé puis cliquer sur Enregistrer.
+- Le serveur vérifie la clé auprès de GET /api/voices/ avant de l'accepter.
+- Ensuite cliquer sur Tester la voix.
+
+SÉCURITÉ
+- Le serveur écoute uniquement sur 127.0.0.1 (cet ordinateur).
+- La clé est conservée uniquement en mémoire dans le processus Node, jamais écrite dans un fichier ni dans localStorage.
+- Après fermeture du serveur, il faut ressaisir la clé.
+- Ne publie pas ce dossier sur un hébergement web. Pour un site public, déployer un backend avec gestion des secrets et authentification.
+
+FOURNISSEURS
+- Gradium est le seul fournisseur réellement relié dans ce correctif.
+- Les autres fournisseurs restent affichés comme options d'interface mais nécessitent leurs propres connecteurs serveur et clés.
+
+DIAGNOSTIC
+- Si l'enregistrement échoue, l'interface affiche le code HTTP et le message renvoyé par Gradium (par exemple 401 = clé refusée).
+- Si le test passe mais la vidéo ne parle pas, le problème sera alors dans l'intégration du résultat audio au moteur vidéo et pourra être diagnostiqué séparément.
